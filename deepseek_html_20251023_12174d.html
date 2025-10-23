@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الطلبات المتقدم - متزامن</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a2a6c;
+            --secondary-color: #b21f1f;
+            --accent-color: #fdbb2d;
+            --background-color: #f5f5f5;
+            --card-color: #ffffff;
+            --text-color: #333;
+            --border-color: #ddd;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        .theme-dark {
+            --primary-color: #6c8ae4;
+            --secondary-color: #e46c6c;
+            --accent-color: #f7d674;
+            --background-color: #1a1a1a;
+            --card-color: #2d2d2d;
+            --text-color: #f0f0f0;
+            --border-color: #444;
+        }
+
+        .theme-black {
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --accent-color: #ffe66d;
+            --background-color: #000000;
+            --card-color: #111111;
+            --text-color: #ffffff;
+            --border-color: #333;
+        }
+
+        .theme-premium {
+            --primary-color: #8e44ad;
+            --secondary-color: #e74c3c;
+            --accent-color: #f1c40f;
+            --background-color: #2c3e50;
+            --card-color: #34495e;
+            --text-color: #ecf0f1;
+            --border-color: #46637f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--background-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* تصميم نظام الدخول */
+        .login-container {
+            background: var(--card-color);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            width: 400px;
+            margin: 100px auto;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .login-container h2 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+        
+        .login-container input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            background: var(--card-color);
+            color: var(--text-color);
+            transition: var(--transition);
+        }
+        
+        .login-container input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            transform: scale(1.02);
+        }
+        
+        .login-container button {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 15px;
+            transition: var(--transition);
+        }
+        
+        .login-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* تصميم لوحة التحكم */
+        .dashboard {
+            display: none;
+            background: var(--card-color);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-top: 20px;
+            animation: slideUp 0.5s ease;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 32px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-tag {
+            background: var(--accent-color);
+            color: var(--text-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .online-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: var(--success-color);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+        
+        .user-info button {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .user-info button:hover {
+            transform: scale(1.05);
+        }
+        
+        /* تصميم القائمة الجانبية */
+        .sidebar {
+            width: 250px;
+            background: var(--card-color);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            transition: var(--transition);
+        }
+        
+        .sidebar h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .menu-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .menu-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+            transform: translateX(-5px);
+        }
+        
+        .menu-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .content-area {
+            display: flex;
+            gap: 25px;
+        }
+        
+        .main-content {
+            flex: 1;
+        }
+        
+        /* تصميم النماذج */
+        .form-section {
+            background: var(--card-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .form-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px;
+            background: var(--card-color);
+            color: var(--text-color);
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            transform: scale(1.02);
+        }
+        
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* تصميم جدول الطلبات */
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        .orders-table th {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px;
+            text-align: right;
+            font-weight: 600;
+        }
+        
+        .orders-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .orders-table tr:nth-child(even) {
+            background-color: rgba(0, 0, 0, 0.03);
+        }
+        
+        .orders-table tr:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: scale(1.01);
+            transition: var(--transition);
+        }
+        
+        .priority-high {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+        
+        .priority-medium {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+        
+        .priority-low {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+        
+        .status-in-progress {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-edit {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-edit:hover {
+            transform: scale(1.05);
+        }
+        
+        .btn-delete {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-delete:hover {
+            transform: scale(1.05);
+        }
+        
+        /* تصميم قسم الإعدادات */
+        .settings-section {
+            background: var(--card-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .settings-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .admin-list {
+            margin-top: 15px;
+        }
+        
+        .admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 5px;
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+        
+        .admin-item:hover {
+            transform: translateX(-5px);
+        }
+        
+        .admin-tag {
+            background: var(--primary-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        
+        /* تصميم أداة الألوان */
+        .color-picker {
+            background: var(--card-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .color-picker h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+        
+        .color-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .color-control {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .color-control label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .color-control input {
+            width: 100%;
+            height: 40px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .theme-option {
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            font-weight: bold;
+        }
+        
+        .theme-option:hover {
+            transform: scale(1.05);
+        }
+        
+        .theme-option.active {
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+        
+        .theme-light {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+        }
+        
+        .theme-dark {
+            background: linear-gradient(135deg, #6c8ae4, #e46c6c, #f7d674);
+            color: white;
+        }
+        
+        .theme-black {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #ffe66d);
+            color: white;
+        }
+        
+        .theme-premium {
+            background: linear-gradient(135deg, #8e44ad, #e74c3c, #f1c40f);
+            color: white;
+        }
+        
+        /* تصميم قسم الأرباح */
+        .profit-section {
+            background: var(--card-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .profit-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+        
+        .profit-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .profit-card {
+            flex: 1;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .profit-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .profit-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .profit-card .amount {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .profit-distribution {
+            margin-top: 20px;
+        }
+        
+        .distribution-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        /* تصميم قائمة المستخدمين المتصلين */
+        .online-users {
+            background: var(--card-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .online-users h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .user-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .user-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+        
+        .notification.success {
+            background: var(--success-color);
+            opacity: 1;
+        }
+        
+        .notification.error {
+            background: var(--danger-color);
+            opacity: 1;
+        }
+        
+        .notification.info {
+            background: var(--primary-color);
+            opacity: 1;
+        }
+        
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            .login-container {
+                width: 90%;
+                margin: 50px auto;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .content-area {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .orders-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .color-controls {
+                flex-direction: column;
+            }
+            
+            .profit-stats {
+                flex-direction: column;
+            }
+        }
+        
+        /* أنيميشن */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, -10px); }
+            100% { transform: translate(0, 0px); }
+        }
+        
+        .new-order {
+            animation: highlight 2s ease;
+        }
+        
+        @keyframes highlight {
+            0% { background-color: var(--accent-color); }
+            100% { background-color: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- نظام الدخول -->
+        <div class="login-container" id="loginContainer">
+            <h2>نظام إدارة الطلبات المتقدم</h2>
+            <input type="text" id="username" placeholder="اسم المستخدم">
+            <input type="password" id="password" placeholder="كلمة المرور">
+            <button onclick="login()">دخول</button>
+        </div>
+        
+        <!-- لوحة التحكم -->
+        <div class="dashboard" id="dashboard">
+            <div class="header">
+                <h1>لوحة إدارة الطلبات <span id="syncStatus" style="font-size: 14px; color: var(--success-color);"></span></h1>
+                <div class="user-info">
+                    <span id="currentUser">مرحباً، المشرف</span>
+                    <span class="user-tag" id="userTag"></span>
+                    <span class="online-indicator"></span>
+                    <button onclick="logout()">تسجيل الخروج</button>
+                </div>
+            </div>
+            
+            <!-- المستخدمين المتصلين -->
+            <div class="online-users">
+                <h3><i class="fas fa-users"></i> المستخدمين المتصلين:</h3>
+                <div class="user-list" id="onlineUsersList">
+                    <!-- سيتم ملء هذا القسم بالمستخدمين المتصلين -->
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <!-- القائمة الجانبية -->
+                <div class="sidebar">
+                    <h3>القائمة الرئيسية</h3>
+                    <div class="menu-item active" onclick="showSection('orders')">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>الطلبات</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('profits')">
+                        <i class="fas fa-chart-line"></i>
+                        <span>الإيرادات والأرباح</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('admins')">
+                        <i class="fas fa-users-cog"></i>
+                        <span>إدارة المشرفين</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('colorSettings')">
+                        <i class="fas fa-palette"></i>
+                        <span>تخصيص المظهر</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('specs')">
+                        <i class="fas fa-list-alt"></i>
+                        <span>المواصفات والأسعار</span>
+                    </div>
+                </div>
+                
+                <!-- المحتوى الرئيسي -->
+                <div class="main-content">
+                    <!-- قسم الطلبات -->
+                    <div class="content-section" id="ordersSection">
+                        <!-- نموذج إضافة طلب -->
+                        <div class="form-section">
+                            <h2>إضافة طلب جديد</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="userName">اسم المستخدم</label>
+                                    <input type="text" id="userName" placeholder="أدخل اسم المستخدم">
+                                </div>
+                                <div class="form-group">
+                                    <label for="orderPrice">سعر الطلب</label>
+                                    <input type="number" id="orderPrice" placeholder="أدخل السعر">
+                                </div>
+                                <div class="form-group">
+                                    <label for="orderPriority">أولوية الطلب</label>
+                                    <select id="orderPriority">
+                                        <option value="high">عالي</option>
+                                        <option value="medium">متوسط</option>
+                                        <option value="low">منخفض</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="orderDetails">تفاصيل الطلب</label>
+                                <textarea id="orderDetails" placeholder="أدخل تفاصيل الطلب"></textarea>
+                            </div>
+                            <button class="btn-primary" onclick="addOrder()">إضافة الطلب</button>
+                        </div>
+                        
+                        <!-- قائمة الطلبات -->
+                        <div class="form-section">
+                            <h2>قائمة الطلبات</h2>
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>اسم المستخدم</th>
+                                        <th>تفاصيل الطلب</th>
+                                        <th>السعر</th>
+                                        <th>الأولوية</th>
+                                        <th>الحالة</th>
+                                        <th>المسؤول</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersList">
+                                    <!-- سيتم ملء هذا القسم بالطلبات من خلال JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم الأرباح -->
+                    <div class="content-section" id="profitsSection" style="display: none;">
+                        <div class="profit-section">
+                            <h2>الإيرادات والأرباح</h2>
+                            <div class="profit-stats">
+                                <div class="profit-card floating">
+                                    <h3>إجمالي الإيرادات</h3>
+                                    <div class="amount" id="totalRevenue">0 ريال</div>
+                                </div>
+                                <div class="profit-card floating" style="animation-delay: 0.5s;">
+                                    <h3>إجمالي الأرباح</h3>
+                                    <div class="amount" id="totalProfit">0 ريال</div>
+                                </div>
+                                <div class="profit-card floating" style="animation-delay: 1s;">
+                                    <h3>الطلبات المكتملة</h3>
+                                    <div class="amount" id="completedOrders">0</div>
+                                </div>
+                            </div>
+                            
+                            <div class="profit-distribution">
+                                <h3>توزيع الأرباح</h3>
+                                <div id="profitDistribution">
+                                    <!-- سيتم ملء هذا القسم بتوزيع الأرباح من خلال JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم إدارة المشرفين -->
+                    <div class="content-section" id="adminsSection" style="display: none;">
+                        <div class="form-section">
+                            <h2>إدارة المشرفين</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="adminUsername">اسم المستخدم للمشرف الجديد</label>
+                                    <input type="text" id="adminUsername" placeholder="أدخل اسم المستخدم">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adminPassword">كلمة المرور للمشرف الجديد</label>
+                                    <input type="password" id="adminPassword" placeholder="أدخل كلمة المرور">
+                                </div>
+                            </div>
+                            <button class="btn-primary" onclick="addAdmin()">إضافة مشرف</button>
+                            
+                            <div class="admin-list">
+                                <h3>قائمة المشرفين</h3>
+                                <div id="adminsList">
+                                    <!-- سيتم ملء هذا القسم بالمشرفين من خلال JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم تخصيص المظهر -->
+                    <div class="content-section" id="colorSettingsSection" style="display: none;">
+                        <div class="color-picker">
+                            <h2>تخصيص مظهر الموقع</h2>
+                            <div class="theme-selector">
+                                <div class="theme-option theme-light active" onclick="applyTheme('light')">فاتح</div>
+                                <div class="theme-option theme-dark" onclick="applyTheme('dark')">داكن</div>
+                                <div class="theme-option theme-black" onclick="applyTheme('black')">أسود</div>
+                                <div class="theme-option theme-premium" onclick="applyTheme('premium')">مميز</div>
+                            </div>
+                            <div class="color-controls">
+                                <div class="color-control">
+                                    <label for="primaryColor">اللون الأساسي</label>
+                                    <input type="color" id="primaryColor" value="#1a2a6c">
+                                </div>
+                                <div class="color-control">
+                                    <label for="secondaryColor">اللون الثانوي</label>
+                                    <input type="color" id="secondaryColor" value="#b21f1f">
+                                </div>
+                                <div class="color-control">
+                                    <label for="accentColor">لون التمييز</label>
+                                    <input type="color" id="accentColor" value="#fdbb2d">
+                                </div>
+                            </div>
+                            <button class="btn-primary" onclick="applyColors()" style="margin-top: 15px;">تطبيق الألوان</button>
+                            <button class="btn-primary" onclick="saveThemeForAll()" style="margin-top: 15px; background: var(--accent-color);">حفظ الثيم للجميع</button>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم المواصفات والأسعار -->
+                    <div class="content-section" id="specsSection" style="display: none;">
+                        <div class="form-section">
+                            <h2>المواصفات والأسعار</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="specName">اسم المواصفة</label>
+                                    <input type="text" id="specName" placeholder="أدخل اسم المواصفة">
+                                </div>
+                                <div class="form-group">
+                                    <label for="specPrice">سعر المواصفة</label>
+                                    <input type="number" id="specPrice" placeholder="أدخل السعر">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="specDescription">وصف المواصفة</label>
+                                <textarea id="specDescription" placeholder="أدخل وصف المواصفة"></textarea>
+                            </div>
+                            <button class="btn-primary" onclick="addSpec()">إضافة مواصفة</button>
+                            
+                            <div class="admin-list">
+                                <h3>قائمة المواصفات</h3>
+                                <div id="specsList">
+                                    <!-- سيتم ملء هذا القسم بالمواصفات من خلال JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- إشعار -->
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script>
+        // بيانات المستخدمين المسموح لهم بالدخول
+        const allowedUsers = [
+            { username: "fn78", password: "fn78", tag: "owner" },
+            { username: "7km", password: "7km", tag: "admin" },
+            { username: "FY", password: "FY", tag: "admin" }
+        ];
+        
+        // بيانات الطلبات
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        
+        // بيانات المشرفين
+        let admins = JSON.parse(localStorage.getItem('admins')) || [
+            { username: "fn78", password: "fn78", tag: "owner" },
+            { username: "7km", password: "7km", tag: "admin" },
+            { username: "FY", password: "FY", tag: "admin" }
+        ];
+        
+        // بيانات المواصفات
+        let specs = JSON.parse(localStorage.getItem('specs')) || [];
+        
+        // بيانات الأرباح
+        let profits = JSON.parse(localStorage.getItem('profits')) || { total: 0, distribution: {} };
+        
+        // بيانات المستخدمين المتصلين
+        let onlineUsers = JSON.parse(localStorage.getItem('onlineUsers')) || {};
+        
+        // المستخدم الحالي
+        let currentUser = null;
+        
+        // الثيم الحالي
+        let currentTheme = localStorage.getItem('currentTheme') || 'light';
+        
+        // معرف الجلسة الحالية
+        let sessionId = Math.random().toString(36).substring(2);
+        
+        // مؤشر المزامنة
+        let isSyncing = false;
+        
+        // تسجيل الدخول
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const user = admins.find(admin => admin.username === username && admin.password === password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.getElementById('currentUser').textContent = `مرحباً، ${username}`;
+                
+                // عرض التاج حسب نوع المستخدم
+                const userTag = document.getElementById('userTag');
+                if (user.tag === 'owner') {
+                    userTag.textContent = 'المالك';
+                    userTag.style.background = 'linear-gradient(to right, var(--accent-color), var(--secondary-color))';
+                } else {
+                    userTag.textContent = 'مشرف';
+                    userTag.style.background = 'var(--primary-color)';
+                }
+                
+                // تسجيل المستخدم كمتصل
+                onlineUsers[sessionId] = {
+                    username: username,
+                    tag: user.tag,
+                    lastActive: Date.now()
+                };
+                localStorage.setItem('onlineUsers', JSON.stringify(onlineUsers));
+                
+                showNotification('تم الدخول بنجاح!', 'success');
+                loadOrders();
+                loadAdmins();
+                loadSpecs();
+                loadProfits();
+                updateOnlineUsers();
+                applyTheme(currentTheme);
+                
+                // بدء المزامنة التلقائية
+                startAutoSync();
+            } else {
+                showNotification('اسم المستخدم أو كلمة المرور غير صحيحة!', 'error');
+            }
+        }
+        
+        // تسجيل الخروج
+        function logout() {
+            // إزالة المستخدم من قائمة المتصلين
+            delete onlineUsers[sessionId];
+            localStorage.setItem('onlineUsers', JSON.stringify(onlineUsers));
+            
+            currentUser = null;
+            document.getElementById('loginContainer').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        
+        // تحديث قائمة المستخدمين المتصلين
+        function updateOnlineUsers() {
+            const onlineUsersList = document.getElementById('onlineUsersList');
+            onlineUsersList.innerHTML = '';
+            
+            // تحديث آخر نشاط للمستخدم الحالي
+            if (onlineUsers[sessionId]) {
+                onlineUsers[sessionId].lastActive = Date.now();
+                localStorage.setItem('onlineUsers', JSON.stringify(onlineUsers));
+            }
+            
+            // إزالة المستخدمين غير النشطين (أكثر من 30 ثانية)
+            const now = Date.now();
+            for (const id in onlineUsers) {
+                if (now - onlineUsers[id].lastActive > 30000) {
+                    delete onlineUsers[id];
+                }
+            }
+            localStorage.setItem('onlineUsers', JSON.stringify(onlineUsers));
+            
+            // عرض المستخدمين المتصلين
+            for (const id in onlineUsers) {
+                const user = onlineUsers[id];
+                const userBadge = document.createElement('div');
+                userBadge.className = 'user-badge';
+                userBadge.innerHTML = `
+                    <span class="online-indicator"></span>
+                    ${user.username} ${user.tag === 'owner' ? '(المالك)' : '(مشرف)'}
+                `;
+                onlineUsersList.appendChild(userBadge);
+            }
+        }
+        
+        // مزامنة البيانات بين المستخدمين
+        function syncData() {
+            if (isSyncing) return;
+            
+            isSyncing = true;
+            document.getElementById('syncStatus').textContent = 'جاري المزامنة...';
+            
+            // محاكاة المزامنة مع الخادم
+            setTimeout(() => {
+                // تحديث البيانات من localStorage
+                const savedOrders = JSON.parse(localStorage.getItem('orders')) || [];
+                const savedAdmins = JSON.parse(localStorage.getItem('admins')) || [];
+                const savedProfits = JSON.parse(localStorage.getItem('profits')) || { total: 0, distribution: {} };
+                const savedSpecs = JSON.parse(localStorage.getItem('specs')) || [];
+                
+                // التحقق من وجود تغييرات
+                let hasChanges = false;
+                
+                if (JSON.stringify(savedOrders) !== JSON.stringify(orders)) {
+                    orders = savedOrders;
+                    loadOrders();
+                    hasChanges = true;
+                }
+                
+                if (JSON.stringify(savedAdmins) !== JSON.stringify(admins)) {
+                    admins = savedAdmins;
+                    loadAdmins();
+                    hasChanges = true;
+                    
+                    // إذا تم حذف المستخدم الحالي، تسجيل الخروج تلقائياً
+                    if (!admins.find(admin => admin.username === currentUser.username)) {
+                        showNotification('تم حذف حسابك! سيتم تسجيل الخروج...', 'error');
+                        setTimeout(logout, 2000);
+                    }
+                }
+                
+                if (JSON.stringify(savedProfits) !== JSON.stringify(profits)) {
+                    profits = savedProfits;
+                    updateProfitStats();
+                    hasChanges = true;
+                }
+                
+                if (JSON.stringify(savedSpecs) !== JSON.stringify(specs)) {
+                    specs = savedSpecs;
+                    loadSpecs();
+                    hasChanges = true;
+                }
+                
+                if (hasChanges) {
+                    showNotification('تم تحديث البيانات', 'info');
+                }
+                
+                document.getElementById('syncStatus').textContent = 'متزامن';
+                isSyncing = false;
+            }, 1000);
+        }
+        
+        // بدء المزامنة التلقائية
+        function startAutoSync() {
+            // مزامنة كل 5 ثواني
+            setInterval(() => {
+                syncData();
+                updateOnlineUsers();
+            }, 5000);
+        }
+        
+        // إظهار وإخفاء الأقسام
+        function showSection(sectionName) {
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // إزالة النشاط من جميع عناصر القائمة
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // إظهار القسم المطلوب
+            document.getElementById(sectionName + 'Section').style.display = 'block';
+            
+            // إضافة النشاط لعنصر القائمة المناسب
+            event.currentTarget.classList.add('active');
+            
+            // إذا كان القسم هو الأرباح، نقوم بتحديث البيانات
+            if (sectionName === 'profits') {
+                updateProfitStats();
+            }
+        }
+        
+        // إضافة طلب جديد
+        function addOrder() {
+            const userName = document.getElementById('userName').value;
+            const orderDetails = document.getElementById('orderDetails').value;
+            const orderPrice = document.getElementById('orderPrice').value;
+            const orderPriority = document.getElementById('orderPriority').value;
+            
+            if (!userName || !orderDetails || !orderPrice) {
+                showNotification('يرجى ملء جميع الحقول!', 'error');
+                return;
+            }
+            
+            const newOrder = {
+                id: Date.now(),
+                userName,
+                orderDetails,
+                orderPrice: parseInt(orderPrice),
+                orderPriority,
+                status: 'pending', // الحالة الافتراضية: قيد الانتظار
+                assignedTo: currentUser.username,
+                createdAt: new Date().toLocaleDateString('ar-SA'),
+                createdBy: currentUser.username
+            };
+            
+            orders.push(newOrder);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // إعادة تعيين النموذج
+            document.getElementById('userName').value = '';
+            document.getElementById('orderDetails').value = '';
+            document.getElementById('orderPrice').value = '';
+            document.getElementById('orderPriority').value = 'high';
+            
+            showNotification('تم إضافة الطلب بنجاح!', 'success');
+            
+            // مزامنة فورية
+            syncData();
+        }
+        
+        // تحميل الطلبات وعرضها
+        function loadOrders() {
+            const ordersList = document.getElementById('ordersList');
+            ordersList.innerHTML = '';
+            
+            if (orders.length === 0) {
+                ordersList.innerHTML = '<tr><td colspan="7" style="text-align: center;">لا توجد طلبات</td></tr>';
+                return;
+            }
+            
+            orders.forEach(order => {
+                const priorityClass = `priority-${order.orderPriority}`;
+                const priorityText = 
+                    order.orderPriority === 'high' ? 'عالي' : 
+                    order.orderPriority === 'medium' ? 'متوسط' : 'منخفض';
+                
+                const statusClass = `status-${order.status}`;
+                const statusText = 
+                    order.status === 'pending' ? 'قيد الانتظار' : 
+                    order.status === 'in-progress' ? 'جاري العمل' : 'مكتمل';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${order.userName}</td>
+                    <td>${order.orderDetails}</td>
+                    <td>${order.orderPrice} ريال</td>
+                    <td class="${priorityClass}">${priorityText}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                    <td>${order.assignedTo}</td>
+                    <td class="action-buttons">
+                        <select onchange="updateOrderStatus(${order.id}, this.value)" style="padding: 5px; border-radius: 3px; border: 1px solid var(--border-color); background: var(--card-color); color: var(--text-color);">
+                            <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>قيد الانتظار</option>
+                            <option value="in-progress" ${order.status === 'in-progress' ? 'selected' : ''}>جاري العمل</option>
+                            <option value="completed" ${order.status === 'completed' ? 'selected' : ''}>مكتمل</option>
+                        </select>
+                        ${currentUser.username === order.createdBy || currentUser.tag === 'owner' ? `
+                            <button class="btn-edit" onclick="editOrder(${order.id})">تعديل</button>
+                            <button class="btn-delete" onclick="deleteOrder(${order.id})">حذف</button>
+                        ` : ''}
+                    </td>
+                `;
+                ordersList.appendChild(row);
+            });
+        }
+        
+        // تحديث حالة الطلب
+        function updateOrderStatus(orderId, newStatus) {
+            const orderIndex = orders.findIndex(order => order.id === orderId);
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = newStatus;
+                
+                // إذا تم الانتهاء من الطلب، نضيف الربح
+                if (newStatus === 'completed') {
+                    addProfit(orders[orderIndex]);
+                }
+                
+                localStorage.setItem('orders', JSON.stringify(orders));
+                showNotification('تم تحديث حالة الطلب!', 'success');
+                loadOrders();
+                updateProfitStats();
+                
+                // مزامنة فورية
+                syncData();
+            }
+        }
+        
+        // إضافة الربح عند اكتمال الطلب
+        function addProfit(order) {
+            // إذا كان الطلب قد اكتمل سابقاً، لا نضيف الربح مرة أخرى
+            if (order.profitAdded) return;
+            
+            order.profitAdded = true;
+            
+            // حساب عدد المشرفين النشطين
+            const activeAdmins = Object.values(onlineUsers).filter(user => user.tag === 'admin' || user.tag === 'owner').length;
+            const profitAmount = order.orderPrice * 0.2; // افترضنا أن الربح 20% من سعر الطلب
+            
+            profits.total += profitAmount;
+            
+            // توزيع الربح على جميع المشرفين النشطين بالتساوي
+            const profitPerAdmin = profitAmount / activeAdmins;
+            
+            for (const user of Object.values(onlineUsers)) {
+                if (user.tag === 'admin' || user.tag === 'owner') {
+                    if (!profits.distribution[user.username]) {
+                        profits.distribution[user.username] = 0;
+                    }
+                    profits.distribution[user.username] += profitPerAdmin;
+                }
+            }
+            
+            localStorage.setItem('profits', JSON.stringify(profits));
+            localStorage.setItem('orders', JSON.stringify(orders));
+        }
+        
+        // تحديث إحصائيات الأرباح
+        function updateProfitStats() {
+            const completedOrders = orders.filter(order => order.status === 'completed').length;
+            const totalRevenue = orders
+                .filter(order => order.status === 'completed')
+                .reduce((sum, order) => sum + order.orderPrice, 0);
+            
+            document.getElementById('totalRevenue').textContent = `${totalRevenue} ريال`;
+            document.getElementById('totalProfit').textContent = `${profits.total.toFixed(2)} ريال`;
+            document.getElementById('completedOrders').textContent = completedOrders;
+            
+            // تحديث توزيع الأرباح
+            const profitDistribution = document.getElementById('profitDistribution');
+            profitDistribution.innerHTML = '';
+            
+            for (const [username, amount] of Object.entries(profits.distribution)) {
+                const distributionItem = document.createElement('div');
+                distributionItem.className = 'distribution-item';
+                distributionItem.innerHTML = `
+                    <span>${username}</span>
+                    <span>${amount.toFixed(2)} ريال</span>
+                `;
+                profitDistribution.appendChild(distributionItem);
+            }
+        }
+        
+        // تحميل بيانات الأرباح
+        function loadProfits() {
+            updateProfitStats();
+        }
+        
+        // حذف طلب
+        function deleteOrder(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الطلب؟')) {
+                orders = orders.filter(order => order.id !== id);
+                localStorage.setItem('orders', JSON.stringify(orders));
+                showNotification('تم حذف الطلب بنجاح!', 'success');
+                loadOrders();
+                updateProfitStats();
+                
+                // مزامنة فورية
+                syncData();
+            }
+        }
+        
+        // تعديل طلب (وظيفة مبسطة)
+        function editOrder(id) {
+            const order = orders.find(order => order.id === id);
+            if (order) {
+                document.getElementById('userName').value = order.userName;
+                document.getElementById('orderDetails').value = order.orderDetails;
+                document.getElementById('orderPrice').value = order.orderPrice;
+                document.getElementById('orderPriority').value = order.orderPriority;
+                
+                // حذف الطلب القديم
+                orders = orders.filter(o => o.id !== id);
+                localStorage.setItem('orders', JSON.stringify(orders));
+                loadOrders();
+                
+                showNotification('يمكنك الآن تعديل الطلب', 'success');
+                
+                // مزامنة فورية
+                syncData();
+            }
+        }
+        
+        // إضافة مشرف جديد
+        function addAdmin() {
+            // فقط المالك يمكنه إضافة مشرفين
+            if (currentUser.tag !== 'owner') {
+                showNotification('ليس لديك صلاحية إضافة مشرفين!', 'error');
+                return;
+            }
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (!username || !password) {
+                showNotification('يرجى ملء جميع الحقول!', 'error');
+                return;
+            }
+            
+            // التحقق من عدم وجود مستخدم بنفس الاسم
+            if (admins.find(admin => admin.username === username)) {
+                showNotification('اسم المستخدم موجود مسبقاً!', 'error');
+                return;
+            }
+            
+            admins.push({ username, password, tag: 'admin' });
+            localStorage.setItem('admins', JSON.stringify(admins));
+            
+            // إعادة تعيين النموذج
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+            
+            showNotification('تم إضافة المشرف بنجاح!', 'success');
+            loadAdmins();
+            
+            // مزامنة فورية
+            syncData();
+        }
+        
+        // تحميل قائمة المشرفين
+        function loadAdmins() {
+            const adminsList = document.getElementById('adminsList');
+            adminsList.innerHTML = '';
+            
+            admins.forEach(admin => {
+                const adminItem = document.createElement('div');
+                adminItem.className = 'admin-item';
+                
+                const tagElement = admin.tag === 'owner' ? 
+                    '<span class="admin-tag">المالك</span>' : 
+                    '<span class="admin-tag">مشرف</span>';
+                
+                const actionButtons = currentUser.tag === 'owner' ? 
+                    `<div>
+                        <button class="btn-edit" onclick="editAdmin('${admin.username}')">تعديل</button>
+                        ${admin.tag !== 'owner' ? `<button class="btn-delete" onclick="deleteAdmin('${admin.username}')">حذف</button>` : ''}
+                    </div>` : 
+                    '';
+                
+                adminItem.innerHTML = `
+                    <div>
+                        ${tagElement}
+                        <span>${admin.username}</span>
+                    </div>
+                    ${actionButtons}
+                `;
+                adminsList.appendChild(adminItem);
+            });
+        }
+        
+        // تعديل بيانات المشرف
+        function editAdmin(username) {
+            const admin = admins.find(a => a.username === username);
+            if (admin) {
+                const newUsername = prompt('اسم المستخدم الجديد:', admin.username);
+                if (newUsername && newUsername !== admin.username) {
+                    // التحقق من عدم وجود مستخدم بنفس الاسم
+                    if (admins.find(a => a.username === newUsername && a.username !== username)) {
+                        showNotification('اسم المستخدم موجود مسبقاً!', 'error');
+                        return;
+                    }
+                    admin.username = newUsername;
+                }
+                
+                const newPassword = prompt('كلمة المرور الجديدة (اتركه فارغاً للحفاظ على نفس كلمة المرور):');
+                if (newPassword) {
+                    admin.password = newPassword;
+                }
+                
+                localStorage.setItem('admins', JSON.stringify(admins));
+                showNotification('تم تحديث بيانات المشرف!', 'success');
+                loadAdmins();
+                
+                // مزامنة فورية
+                syncData();
+            }
+        }
+        
+        // حذف مشرف
+        function deleteAdmin(username) {
+            // فقط المالك يمكنه حذف المشرفين
+            if (currentUser.tag !== 'owner') {
+                showNotification('ليس لديك صلاحية حذف المشرفين!', 'error');
+                return;
+            }
+            
+            if (username === "fn78") {
+                showNotification('لا يمكن حذف المالك!', 'error');
+                return;
+            }
+            
+            if (confirm('هل أنت متأكد من حذف هذا المشرف؟')) {
+                admins = admins.filter(admin => admin.username !== username);
+                localStorage.setItem('admins', JSON.stringify(admins));
+                showNotification('تم حذف المشرف بنجاح!', 'success');
+                loadAdmins();
+                
+                // مزامنة فورية
+                syncData();
+            }
+        }
+        
+        // تطبيق الثيم
+        function applyTheme(theme) {
+            document.body.classList.remove('theme-dark', 'theme-black', 'theme-premium');
+            if (theme !== 'light') {
+                document.body.classList.add(`theme-${theme}`);
+            }
+            
+            currentTheme = theme;
+            localStorage.setItem('currentTheme', theme);
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            showNotification(`تم تطبيق الثيم ${theme}`, 'success');
+        }
+        
+        // تطبيق الألوان
+        function applyColors() {
+            const primaryColor = document.getElementById('primaryColor').value;
+            const secondaryColor = document.getElementById('secondaryColor').value;
+            const accentColor = document.getElementById('accentColor').value;
+            
+            document.documentElement.style.setProperty('--primary-color', primaryColor);
+            document.documentElement.style.setProperty('--secondary-color', secondaryColor);
+            document.documentElement.style.setProperty('--accent-color', accentColor);
+            
+            showNotification('تم تطبيق الألوان بنجاح!', 'success');
+        }
+        
+        // حفظ الثيم للجميع
+        function saveThemeForAll() {
+            if (currentUser.tag !== 'owner') {
+                showNotification('ليس لديك صلاحية تغيير الثيم للجميع!', 'error');
+                return;
+            }
+            
+            // حفظ الثيم الحالي كافتراضي للجميع
+            localStorage.setItem('globalTheme', currentTheme);
+            
+            // حفظ الألوان المخصصة
+            const primaryColor = document.getElementById('primaryColor').value;
+            const secondaryColor = document.getElementById('secondaryColor').value;
+            const accentColor = document.getElementById('accentColor').value;
+            
+            localStorage.setItem('globalColors', JSON.stringify({
+                primary: primaryColor,
+                secondary: secondaryColor,
+                accent: accentColor
+            }));
+            
+            showNotification('تم حفظ الثيم للجميع!', 'success');
+        }
+        
+        // إضافة مواصفة جديدة
+        function addSpec() {
+            const specName = document.getElementById('specName').value;
+            const specPrice = document.getElementById('specPrice').value;
+            const specDescription = document.getElementById('specDescription').value;
+            
+            if (!specName || !specPrice || !specDescription) {
+                showNotification('يرجى ملء جميع الحقول!', 'error');
+                return;
+            }
+            
+            const newSpec = {
+                id: Date.now(),
+                name: specName,
+                price: specPrice,
+                description: specDescription
+            };
+            
+            specs.push(newSpec);
+            localStorage.setItem('specs', JSON.stringify(specs));
+            
+            // إعادة تعيين النموذج
+            document.getElementById('specName').value = '';
+            document.getElementById('specPrice').value = '';
+            document.getElementById('specDescription').value = '';
+            
+            showNotification('تم إضافة المواصفة بنجاح!', 'success');
+            loadSpecs();
+            
+            // مزامنة فورية
+            syncData();
+        }
+        
+        // تحميل المواصفات
+        function loadSpecs() {
+            const specsList = document.getElementById('specsList');
+            specsList.innerHTML = '';
+            
+            if (specs.length === 0) {
+                specsList.innerHTML = '<div style="text-align: center; padding: 15px;">لا توجد مواصفات</div>';
+                return;
+            }
+            
+            specs.forEach(spec => {
+                const specItem = document.createElement('div');
+                specItem.className = 'admin-item';
+                specItem.innerHTML = `
+                    <div>
+                        <strong>${spec.name}</strong> - ${spec.price} ريال
+                        <div style="font-size: 14px; color: var(--text-color); margin-top: 5px;">${spec.description}</div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteSpec(${spec.id})">حذف</button>
+                `;
+                specsList.appendChild(specItem);
+            });
+        }
+        
+        // حذف مواصفة
+        function deleteSpec(id) {
+            if (confirm('هل أنت متأكد من حذف هذه المواصفة؟')) {
+                specs = specs.filter(spec => spec.id !== id);
+                localStorage.setItem('specs', JSON.stringify(specs));
+                showNotification('تم حذف المواصفة بنجاح!', 'success');
+                loadSpecs();
+                
+                // مزامنة فورية
+                syncData();
+            }
+        }
+        
+        // عرض الإشعارات
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            
+            setTimeout(() => {
+                notification.className = 'notification';
+            }, 3000);
+        }
+        
+        // تحميل البيانات عند بدء التشغيل
+        window.onload = function() {
+            loadOrders();
+            loadAdmins();
+            loadSpecs();
+            loadProfits();
+            
+            // تطبيق الثيم المحفوظ
+            const savedTheme = localStorage.getItem('globalTheme') || 'light';
+            applyTheme(savedTheme);
+        };
+        
+        // تحديث حالة الاتصال عند إغلاق الصفحة
+        window.addEventListener('beforeunload', function() {
+            delete onlineUsers[sessionId];
+            localStorage.setItem('onlineUsers', JSON.stringify(onlineUsers));
+        });
+    </script>
+</body>
+</html>
